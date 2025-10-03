@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Records CRUD App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+    form {
+      background: #fff;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+      width: 320px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 25px;
+    }
+    input {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      font-size: 15px;
+    }
+    button {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #007bff;
+      color: #fff;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    table {
+      width: 80%;
+      border-collapse: collapse;
+      background: #fff;
+      box-shadow: 0 0 8px rgba(0,0,0,0.1);
+    }
+    th, td {
+      padding: 10px;
+      text-align: center;
+      border: 1px solid #ddd;
+      font-size: 15px;
+    }
+    th {
+      background: #007bff;
+      color: white;
+    }
+    .edit-btn, .delete-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      color: #fff;
+      cursor: pointer;
+    }
+    .edit-btn {
+      background: #ffc107;
+      margin-right: 5px;
+    }
+    .delete-btn {
+      background: #dc3545;
+    }
+  </style>
+</head>
+<body>
+  <h1>📚 Student Records CRUD App</h1>
+
+  <!-- Form Section -->
+  <form id="studentForm">
+    <input type="text" id="name" placeholder="Student Name" required />
+    <input type="number" id="age" placeholder="Age" required />
+    <input type="text" id="section" placeholder="Section" required />
+    <button type="submit">Add Student</button>
+  </form>
+
+  <!-- Table Section -->
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Age</th>
+        <th>Section</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+  </table>
+
+  <script>
+    let students = [];
+    let editIndex = -1;
+
+    const form = document.getElementById("studentForm");
+    const nameInput = document.getElementById("name");
+    const ageInput = document.getElementById("age");
+    const sectionInput = document.getElementById("section");
+    const studentTable = document.getElementById("studentTable");
+
+    // CREATE + UPDATE
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const name = nameInput.value.trim();
+      const age = ageInput.value.trim();
+      const section = sectionInput.value.trim();
+
+      if (editIndex === -1) {
+        students.push({ name, age, section }); // CREATE
+      } else {
+        students[editIndex] = { name, age, section }; // UPDATE
+        editIndex = -1;
+        form.querySelector("button").textContent = "Add Student";
+      }
+
+      form.reset();
+      renderTable();
+    });
+
+    // READ
+    function renderTable() {
+      studentTable.innerHTML = "";
+      students.forEach((student, index) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td>${student.name}</td>
+          <td>${student.age}</td>
+          <td>${student.section}</td>
+          <td>
+            <button class="edit-btn" onclick="editStudent(${index})">Edit</button>
+            <button class="delete-btn" onclick="deleteStudent(${index})">Delete</button>
+          </td>
+        `;
+        studentTable.appendChild(row);
+      });
+    }
+
+    // UPDATE
+    window.editStudent = function (index) {
+      const student = students[index];
+      nameInput.value = student.name;
+      ageInput.value = student.age;
+      sectionInput.value = student.section;
+      form.querySelector("button").textContent = "Update Student";
+      editIndex = index;
+    };
+
+    // DELETE
+    window.deleteStudent = function (index) {
+      students.splice(index, 1);
+      renderTable();
+    };
+  </script>
+</body>
+</html>
